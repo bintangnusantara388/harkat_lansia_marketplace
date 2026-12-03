@@ -214,6 +214,20 @@ class HarkatLansiaTestCase(unittest.TestCase):
         self.assertEqual(stats["total_orders"], 1)
         self.assertEqual(stats["active_orders"], 1)
 
+    def test_vercel_serverless_db_path_fallback(self):
+        prev_db = os.environ.pop("HARKAT_DB_PATH", None)
+        prev_vercel = os.environ.get("VERCEL")
+        try:
+            os.environ["VERCEL"] = "1"
+            self.assertEqual(db_module.get_db_path(), db_module.TMP_DB_PATH)
+        finally:
+            if prev_db is not None:
+                os.environ["HARKAT_DB_PATH"] = prev_db
+            if prev_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = prev_vercel
+
 
 if __name__ == "__main__":
     unittest.main()

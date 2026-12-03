@@ -3,6 +3,7 @@ import re
 import socket
 import uuid
 from functools import wraps
+from pathlib import Path
 from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash
 
@@ -11,6 +12,7 @@ from db import (
     ORDER_STATUSES,
     PAYMENT_METHODS,
     get_db,
+    get_db_path,
     init_db,
     now_str,
     serialize_order,
@@ -18,11 +20,22 @@ from db import (
     serialize_product,
 )
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 app.secret_key = os.environ.get("SECRET_KEY", "harkat-lansia-dev-secret-change-in-prod")
 app.config["JSON_SORT_KEYS"] = False
 
 init_db()
+
+
+@app.before_request
+def ensure_db_exists():
+    if not get_db_path().exists():
+        init_db()
 
 PHONE_RE = re.compile(r"^(\+?62|0)[0-9]{8,14}$")
 

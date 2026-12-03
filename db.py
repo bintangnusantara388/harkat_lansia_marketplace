@@ -1,11 +1,13 @@
 import os
 import sqlite3
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from werkzeug.security import generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DB_PATH = BASE_DIR / "data" / "harkat_lansia.db"
+TMP_DB_PATH = Path(tempfile.gettempdir()) / "harkat_lansia.db"
 
 ORDER_STATUSES = [
     "Pesanan diterima",
@@ -175,14 +177,34 @@ SEED_PARTNERS = [
 ]
 
 
+def is_serverless() -> bool:
+    return bool(
+        os.environ.get("VERCEL")
+        or os.environ.get("VERCEL_ENV")
+        or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    )
+
+
 def get_db_path() -> Path:
     env_path = os.environ.get("HARKAT_DB_PATH")
-    return Path(env_path) if env_path else DEFAULT_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if is_serverless():
+        return TMP_DB_PATH
+    try:
+        DEFAULT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        return DEFAULT_DB_PATH
+    except OSError:
+        return TMP_DB_PATH
 
 
 def get_db() -> sqlite3.Connection:
     db_path = get_db_path()
-    db_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        db_path = TMP_DB_PATH
+        db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
