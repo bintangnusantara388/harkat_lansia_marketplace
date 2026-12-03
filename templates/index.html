@@ -17,16 +17,16 @@
     </a>
     <nav class="nav-actions" aria-label="Menu utama">
       <button type="button" class="nav-btn" id="senior-toggle" onclick="toggleSeniorMode()" aria-pressed="false" title="Perbesar teks dan tingkatkan kontras">
-        A+ Mode Lansia
+        A+ <span class="hide-xs">Mode Lansia</span>
       </button>
-      <button type="button" class="nav-btn" onclick="openOrders()">
+      <button type="button" class="nav-btn hide-mobile" onclick="openOrders()">
         📦 Lacak Pesanan
       </button>
-      <a class="nav-btn" href="/admin">
+      <a class="nav-btn hide-mobile" href="/admin">
         🛡️ Operator
       </a>
       <button type="button" class="cart-pill" onclick="openCart()" aria-label="Buka keranjang belanja">
-        🛒 Keranjang <span id="cart-count">0</span>
+        🛒 <span class="hide-xs">Keranjang</span> <span id="cart-count" class="badge-num">0</span>
       </button>
     </nav>
   </header>
@@ -238,6 +238,30 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navigasi cepat mobile">
+    <a href="#" class="mnav-item" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">
+      <span class="mnav-ico" aria-hidden="true">🏠</span>
+      <span>Beranda</span>
+    </a>
+    <a href="#katalog" class="mnav-item">
+      <span class="mnav-ico" aria-hidden="true">🛍️</span>
+      <span>Katalog</span>
+    </a>
+    <button type="button" class="mnav-item" onclick="openCart()">
+      <span class="mnav-ico" aria-hidden="true">🛒<em class="mnav-badge" id="mobile-cart-count">0</em></span>
+      <span>Keranjang</span>
+    </button>
+    <button type="button" class="mnav-item" onclick="openOrders()">
+      <span class="mnav-ico" aria-hidden="true">📦</span>
+      <span>Pesanan</span>
+    </button>
+    <a href="/admin" class="mnav-item">
+      <span class="mnav-ico" aria-hidden="true">🛡️</span>
+      <span>Operator</span>
+    </a>
+  </nav>
 
   <script>
     window.INITIAL_PRODUCTS = {{ products|tojson }};

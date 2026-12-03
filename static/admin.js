@@ -36,8 +36,22 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("visible"), 3000);
 }
 
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add("show");
+    document.body.classList.add("modal-open");
+  }
+}
+
 function closeModal(id) {
-  document.getElementById(id).classList.remove("show");
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("show");
+  const anyOpen = ["product-modal", "partner-modal"].some((mid) => {
+    const m = document.getElementById(mid);
+    return m && m.classList.contains("show");
+  });
+  if (!anyOpen) document.body.classList.remove("modal-open");
 }
 
 function backdropClose(event, id) {
@@ -349,7 +363,7 @@ function openProductModal(id = null) {
   } else {
     document.getElementById("product-modal-title").textContent = "Tambah Produk / Jasa";
   }
-  document.getElementById("product-modal").classList.add("show");
+  openModal("product-modal");
 }
 
 async function saveProduct(event) {
@@ -390,7 +404,7 @@ async function saveProduct(event) {
 
 function openPartnerModal() {
   document.getElementById("partner-form").reset();
-  document.getElementById("partner-modal").classList.add("show");
+  openModal("partner-modal");
 }
 
 async function savePartner(event) {

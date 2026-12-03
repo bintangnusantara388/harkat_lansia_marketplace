@@ -66,7 +66,9 @@ function applySeniorMode(enabled) {
   if (btn) {
     btn.classList.toggle("active-toggle", enabled);
     btn.setAttribute("aria-pressed", String(enabled));
-    btn.textContent = enabled ? "A+ Mode Lansia Aktif" : "A+ Mode Lansia";
+    btn.innerHTML = enabled
+      ? 'A+ <span class="hide-xs">Lansia Aktif</span>'
+      : 'A+ <span class="hide-xs">Mode Lansia</span>';
   }
 }
 
@@ -215,7 +217,7 @@ function openDetail(productId) {
       ${isUnavailable ? "Sedang tidak tersedia" : "＋ Masukkan ke keranjang"}
     </button>
   `;
-  document.getElementById("detail-modal").classList.add("show");
+  openModal("detail-modal");
 }
 
 /* ---------- Partners ---------- */
@@ -259,6 +261,11 @@ function syncCart() {
 
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   document.getElementById("cart-count").textContent = count;
+  const mobileBadge = document.getElementById("mobile-cart-count");
+  if (mobileBadge) {
+    mobileBadge.textContent = count;
+    mobileBadge.classList.toggle("has-items", count > 0);
+  }
 
   let subtotal = 0;
   let hasService = false;
@@ -341,7 +348,7 @@ function openCart() {
   if (dateInput && !dateInput.value) {
     dateInput.min = new Date().toISOString().split("T")[0];
   }
-  document.getElementById("cart-modal").classList.add("show");
+  openModal("cart-modal");
 }
 
 async function parseJsonSafe(res) {
@@ -537,7 +544,7 @@ async function fetchAndRenderOrders(query = "", showAll = false) {
 }
 
 function openOrders() {
-  document.getElementById("orders-modal").classList.add("show");
+  openModal("orders-modal");
   fetchAndRenderOrders(document.getElementById("track-query").value);
 }
 
@@ -573,9 +580,22 @@ async function cancelOrder(code) {
 
 /* ---------- Modal Helpers ---------- */
 
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add("show");
+    document.body.classList.add("modal-open");
+  }
+}
+
 function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove("show");
+  const anyOpen = ["detail-modal", "cart-modal", "orders-modal"].some((mid) => {
+    const m = document.getElementById(mid);
+    return m && m.classList.contains("show");
+  });
+  if (!anyOpen) document.body.classList.remove("modal-open");
 }
 
 function backdropClose(event, id) {
