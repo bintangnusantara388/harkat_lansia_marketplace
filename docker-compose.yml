@@ -1,0 +1,13 @@
+services:
+  harkat-lansia:
+    build: .
+    container_name: harkat-lansia-marketplace
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-harkat-lansia-change-me}
+      - HARKAT_ADMIN_USER=${HARKAT_ADMIN_USER:-operator}
+      - HARKAT_ADMIN_PASS=${HARKAT_ADMIN_PASS:-harkat2026}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

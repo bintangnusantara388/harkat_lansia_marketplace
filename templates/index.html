@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HARKAT LANSIA | Layanan &amp; Marketplace Ramah Lansia</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <div class="logo" aria-hidden="true">H</div>
+      <div>
+        <b>HARKAT LANSIA</b>
+        <small>Belanja &amp; layanan pendampingan dalam satu aplikasi</small>
+      </div>
+    </a>
+    <nav class="nav-actions" aria-label="Menu utama">
+      <button type="button" class="nav-btn" id="senior-toggle" onclick="toggleSeniorMode()" aria-pressed="false" title="Perbesar teks dan tingkatkan kontras">
+        A+ Mode Lansia
+      </button>
+      <button type="button" class="nav-btn" onclick="openOrders()">
+        📦 Lacak Pesanan
+      </button>
+      <a class="nav-btn" href="/admin">
+        🛡️ Operator
+      </a>
+      <button type="button" class="cart-pill" onclick="openCart()" aria-label="Buka keranjang belanja">
+        🛒 Keranjang <span id="cart-count">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">LAYANAN LANSIA TERINTEGRASI</span>
+        <h1>Merawat lebih mudah.<br><em>Hidup lebih bermartabat.</em></h1>
+        <p>Temukan kebutuhan harian, makanan lunak bergizi, alat bantu mobilitas, pendamping terverifikasi, dan antar jemput klinik untuk orang tua tercinta.</p>
+        <div class="hero-cta">
+          <a class="primary" href="#katalog">Jelajahi katalog</a>
+          <button type="button" class="secondary" onclick="openOrders()">Lacak status pesanan</button>
+        </div>
+        <div class="hero-stats">
+          <div><b>{{ products|length }}</b><small>Produk &amp; jasa aktif</small></div>
+          <div><b>{{ partners_count }}</b><small>Mitra terverifikasi</small></div>
+          <div><b>Gratis Antar</b><small>Belanja &ge; Rp150.000</small></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="hero-emoji">👵🏻 🤝 👨🏻‍⚕️</div>
+        <div class="hero-note">Dekat &bull; Aman &bull; Terpercaya</div>
+      </div>
+    </section>
+
+    <section class="quick" aria-label="Pintasan kategori">
+      <button type="button" onclick="filterKind('all')" class="quick-card active" id="f-all">
+        <span>✨</span><b>Semua</b><small>Produk &amp; jasa lengkap</small>
+      </button>
+      <button type="button" onclick="filterKind('product')" class="quick-card" id="f-product">
+        <span>🛍️</span><b>Belanja</b><small>Kebutuhan harian &amp; alat bantu</small>
+      </button>
+      <button type="button" onclick="filterKind('service')" class="quick-card" id="f-service">
+        <span>🧑‍⚕️</span><b>Pesan Jasa</b><small>Pendamping, klinik &amp; perawat</small>
+      </button>
+      <button type="button" onclick="openOrders()" class="quick-card">
+        <span>📦</span><b>Pesanan Saya</b><small>Riwayat &amp; status terkini</small>
+      </button>
+    </section>
+
+    <section class="section" id="katalog">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">KATALOG HARKAT</span>
+          <h2>Apa yang dibutuhkan hari ini?</h2>
+        </div>
+        <div class="controls-row">
+          <div class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Cari sembako, perawat, tongkat..." aria-label="Cari produk atau layanan" oninput="renderProducts()">
+          </div>
+          <select id="sort-by" class="sort-select" aria-label="Urutkan katalog" onchange="renderProducts()">
+            <option value="default">Urutkan: Rekomendasi</option>
+            <option value="price-asc">Harga: Terendah</option>
+            <option value="price-desc">Harga: Tertinggi</option>
+            <option value="rating-desc">Rating: Tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chips" id="chips" role="tablist" aria-label="Filter kategori"></div>
+      <div class="product-grid" id="products"></div>
+    </section>
+
+    <section class="partners-strip" aria-labelledby="mitra-heading">
+      <span class="eyebrow">MITRA TERVERIFIKASI</span>
+      <h2 id="mitra-heading">Ditangani oleh pendamping &amp; kurir terlatih</h2>
+      <div class="partner-grid" id="partners-grid"></div>
+    </section>
+
+    <section class="trust" aria-label="Keunggulan layanan">
+      <div>
+        <span>🛡️</span>
+        <b>Mitra terverifikasi</b>
+        <small>Setiap pendamping dan tenaga perawatan melalui verifikasi identitas serta kompetensi dasar keselamatan lansia.</small>
+      </div>
+      <div>
+        <span>💬</span>
+        <b>Transparan &amp; terlacak</b>
+        <small>Rincian biaya jelas sejak awal dengan kode pesanan dan lini masa status yang bisa dipantau keluarga.</small>
+      </div>
+      <div>
+        <span>❤️</span>
+        <b>Berorientasi martabat lansia</b>
+        <small>Dilengkapi Mode Lansia (teks besar &amp; kontras tinggi) agar mudah digunakan oleh orang tua maupun keluarga.</small>
+      </div>
+    </section>
+
+    <footer>
+      <b>HARKAT LANSIA</b>
+      <span>Ekosistem kepedulian lansia berbasis komunitas.</span>
+      <small>Data tersimpan secara persisten di database lokal SQLite. Tersedia Panel Operator di <a href="/admin">/admin</a> untuk pengelolaan pesanan, mitra, dan katalog.</small>
+    </footer>
+  </main>
+
+  <!-- Product Detail Modal -->
+  <div class="overlay center" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onclick="backdropClose(event, 'detail-modal')">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow" id="detail-category">DETAIL</span>
+          <h2 id="detail-title">Detail Produk</h2>
+        </div>
+        <button type="button" class="close" onclick="closeModal('detail-modal')" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Drawer -->
+  <div class="overlay" id="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-heading" onclick="backdropClose(event, 'cart-modal')">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">RINGKASAN BELANJA</span>
+          <h2 id="cart-heading">Keranjang saya</h2>
+        </div>
+        <button type="button" class="close" onclick="closeModal('cart-modal')" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="cart-items"></div>
+
+      <div class="summary-box">
+        <div class="summary-line"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
+        <div class="summary-line"><span>Biaya antar / koordinasi</span><span id="cart-fee">Rp0</span></div>
+        <div class="summary-line total"><span>Total pembayaran</span><b id="cart-total">Rp0</b></div>
+        <div class="promo-note" id="cart-promo"></div>
+      </div>
+
+      <h3>Informasi pemesan &amp; penerima</h3>
+      <form id="checkout-form" onsubmit="checkout(event)">
+        <div class="form-grid">
+          <label>
+            Nama pemesan *
+            <input id="buyer-name" required maxlength="120" placeholder="Nama lengkap pemesan">
+          </label>
+          <label>
+            Nomor WhatsApp *
+            <input id="buyer-phone" required type="tel" placeholder="08xxxxxxxxxx">
+          </label>
+        </div>
+
+        <label>
+          Nama lansia penerima layanan (opsional)
+          <input id="elderly-name" maxlength="120" placeholder="Contoh: Ibu Siti Rahayu (72 th)">
+        </label>
+
+        <label>
+          Alamat lengkap layanan / pengiriman *
+          <textarea id="buyer-address" required maxlength="400" placeholder="Jalan, nomor rumah, RT/RW, patokan terdekat"></textarea>
+        </label>
+
+        <div class="service-schedule-box" id="schedule-box" style="display:none">
+          <strong>📅 Jadwal layanan jasa</strong>
+          <div class="form-grid">
+            <label>
+              Tanggal layanan
+              <input id="service-date" type="date">
+            </label>
+            <label>
+              Jam layanan
+              <input id="service-time" type="time">
+            </label>
+          </div>
+        </div>
+
+        <label>
+          Metode pembayaran
+          <select id="payment-method">
+            {% for key, label in payment_methods.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          Catatan khusus untuk mitra (opsional)
+          <textarea id="buyer-notes" maxlength="500" placeholder="Contoh: lansia menggunakan kursi roda, alergi makanan, ukuran popok L"></textarea>
+        </label>
+
+        <div class="form-error" id="checkout-error" role="alert"></div>
+        <button class="primary full" id="checkout-submit" type="submit">Buat pesanan sekarang</button>
+      </form>
+      <p class="hint">Pesanan langsung tercatat dengan kode unik dan dapat dipantau secara real-time di menu Pesanan Saya.</p>
+    </div>
+  </div>
+
+  <!-- Orders & Tracking Drawer -->
+  <div class="overlay" id="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-heading" onclick="backdropClose(event, 'orders-modal')">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">RIWAYAT &amp; PELACAKAN</span>
+          <h2 id="orders-heading">Pesanan saya</h2>
+        </div>
+        <button type="button" class="close" onclick="closeModal('orders-modal')" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form class="track-form" onsubmit="searchOrder(event)">
+        <input id="track-query" placeholder="Cari Kode (HL-...), No. WA, atau Nama..." aria-label="Cari kode pesanan, nomor WhatsApp, atau nama">
+        <button type="submit" class="primary">Lacak</button>
+        <button type="button" class="secondary" onclick="resetOrderSearch()">Semua</button>
+      </form>
+
+      <div id="orders-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.INITIAL_PRODUCTS = {{ products|tojson }};
+  </script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

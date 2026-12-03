@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Operator | HARKAT LANSIA</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <div class="logo" aria-hidden="true">H</div>
+      <div>
+        <b>HARKAT LANSIA</b>
+        <small>Panel Operator &amp; Manajemen Mitra</small>
+      </div>
+    </a>
+    <nav class="nav-actions">
+      <a class="nav-btn" href="/">← Kembali ke Marketplace</a>
+      <button type="button" class="nav-btn" id="logout-btn" style="display:none" onclick="logout()">Keluar</button>
+    </nav>
+  </header>
+
+  <main class="admin-main">
+    <!-- Login View -->
+    <section id="login-view" class="login-box">
+      <span class="eyebrow">AKSES OPERATOR</span>
+      <h2 style="margin-top:8px">Masuk Panel Operator</h2>
+      <p style="color:var(--muted);font-size:13px;margin:8px 0 18px">
+        Kelola pesanan masuk, penugasan mitra terverifikasi, dan katalog produk/layanan HARKAT LANSIA.
+      </p>
+      <form onsubmit="login(event)">
+        <label>
+          Username
+          <input id="login-user" required autocomplete="username" value="operator">
+        </label>
+        <label>
+          Kata sandi
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
+        </label>
+        <div class="form-error" id="login-error" role="alert"></div>
+        <button type="submit" class="primary full">Masuk ke Dashboard</button>
+      </form>
+      <p class="hint">
+        Akun demo bawaan: <b>operator</b> / <b>harkat2026</b> (dapat diubah lewat env <code>HARKAT_ADMIN_USER</code> &amp; <code>HARKAT_ADMIN_PASS</code>).
+      </p>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" style="display:none">
+      <div class="section-head" style="margin-bottom:20px">
+        <div>
+          <span class="eyebrow">OPERASIONAL REAL-TIME</span>
+          <h2 id="operator-greeting">Dashboard Operator</h2>
+        </div>
+        <button type="button" class="secondary" onclick="refreshAll()">↻ Muat ulang data</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><small>Total Pesanan</small><b id="kpi-total">0</b></div>
+        <div class="kpi-card"><small>Pesanan Aktif</small><b id="kpi-active">0</b></div>
+        <div class="kpi-card"><small>Estimasi Omzet</small><b id="kpi-revenue">Rp0</b></div>
+        <div class="kpi-card"><small>Mitra Tersedia</small><b id="kpi-partners">0</b></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">📦 Pesanan Masuk</button>
+        <button type="button" class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">🛍️ Kelola Katalog</button>
+        <button type="button" class="tab-btn" data-tab="partners" onclick="switchTab('partners')">🤝 Daftar Mitra</button>
+      </div>
+
+      <!-- Tab: Orders -->
+      <div class="admin-panel active" id="tab-orders">
+        <div class="admin-toolbar">
+          <div class="chips" style="margin:0" id="status-chips">
+            <button type="button" class="chip selected" onclick="filterAdminOrders('Semua', this)">Semua</button>
+            {% for st in order_statuses %}
+            <button type="button" class="chip" onclick="filterAdminOrders('{{ st }}', this)">{{ st }}</button>
+            {% endfor %}
+          </div>
+          <div class="search" style="width:260px">
+            <span aria-hidden="true">⌕</span>
+            <input id="admin-order-search" type="search" placeholder="Cari kode, nama, atau WA..." oninput="loadOrders()">
+          </div>
+        </div>
+        <div id="admin-orders-list"></div>
+      </div>
+
+      <!-- Tab: Catalog -->
+      <div class="admin-panel" id="tab-catalog">
+        <div class="admin-toolbar">
+          <h3 style="margin:0">Daftar Produk &amp; Jasa</h3>
+          <button type="button" class="primary" onclick="openProductModal()">＋ Tambah Produk / Jasa</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Jenis</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Ketersediaan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Partners -->
+      <div class="admin-panel" id="tab-partners">
+        <div class="admin-toolbar">
+          <h3 style="margin:0">Mitra Pendamping &amp; Kurir Terverifikasi</h3>
+          <button type="button" class="primary" onclick="openPartnerModal()">＋ Tambah Mitra</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Mitra</th>
+                <th>Keahlian</th>
+                <th>Area</th>
+                <th>Telepon</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="partners-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product Modal -->
+  <div class="overlay center" id="product-modal" role="dialog" aria-modal="true" onclick="backdropClose(event, 'product-modal')">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">KATALOG</span>
+          <h2 id="product-modal-title">Tambah Produk / Jasa</h2>
+        </div>
+        <button type="button" class="close" onclick="closeModal('product-modal')">&times;</button>
+      </div>
+      <form id="product-form" onsubmit="saveProduct(event)">
+        <input type="hidden" id="prod-id">
+        <div class="form-grid">
+          <label>Nama *<input id="prod-name" required></label>
+          <label>Kategori *<input id="prod-category" required placeholder="Contoh: Makanan, Pendampingan"></label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Jenis *
+            <select id="prod-kind">
+              <option value="product">Produk</option>
+              <option value="service">Jasa</option>
+            </select>
+          </label>
+          <label>Ikon Emoji<input id="prod-icon" value="📦" maxlength="8"></label>
+        </div>
+        <div class="form-grid">
+          <label>Harga (Rp) *<input id="prod-price" type="number" min="1000" required></label>
+          <label>Satuan *<input id="prod-unit" required placeholder="paket / porsi / jam"></label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Ketersediaan
+            <select id="prod-stock">
+              <option value="available">Tersedia</option>
+              <option value="limited">Terbatas</option>
+              <option value="unavailable">Habis / Tidak Tersedia</option>
+            </select>
+          </label>
+          <label>
+            Status Katalog
+            <select id="prod-active">
+              <option value="1">Aktif tampil di toko</option>
+              <option value="0">Disembunyikan</option>
+            </select>
+          </label>
+        </div>
+        <label>Deskripsi singkat *<textarea id="prod-desc" required></textarea></label>
+        <label>Rincian lengkap<textarea id="prod-details"></textarea></label>
+        <button type="submit" class="primary full">Simpan ke Katalog</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Partner Modal -->
+  <div class="overlay center" id="partner-modal" role="dialog" aria-modal="true" onclick="backdropClose(event, 'partner-modal')">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <div>
+          <span class="eyebrow">MITRA</span>
+          <h2>Tambah Mitra Baru</h2>
+        </div>
+        <button type="button" class="close" onclick="closeModal('partner-modal')">&times;</button>
+      </div>
+      <form id="partner-form" onsubmit="savePartner(event)">
+        <label>Nama lengkap mitra *<input id="partner-name" required></label>
+        <label>Keahlian / layanan *<input id="partner-specialty" required placeholder="Contoh: Perawatan Rumah, Kurir"></label>
+        <div class="form-grid">
+          <label>Nomor WhatsApp *<input id="partner-phone" required placeholder="08xxxxxxxxxx"></label>
+          <label>Area layanan<input id="partner-area" placeholder="Jakarta Selatan"></label>
+        </div>
+        <button type="submit" class="primary full">Simpan Mitra</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.ORDER_STATUSES = {{ order_statuses|tojson }};
+  </script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

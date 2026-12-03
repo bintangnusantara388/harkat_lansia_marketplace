@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: harkat-lansia-marketplace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 app:app
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: HARKAT_ADMIN_USER
+        value: operator
+      - key: HARKAT_ADMIN_PASS
+        value: harkat2026
